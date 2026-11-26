@@ -1,0 +1,26 @@
+# ROM identity for Illusion of Time — the single source of truth.
+#
+# Read by three consumers, so a revision change is made once, here:
+#   - the build   (CMake generates snesrecomp_rom_identity.h from this file)
+#   - tools/regen.sh
+#   - .github/workflows/release.yml
+#
+# Format is `key = value`, one per line; `#` starts a comment. Values may be
+# quoted. Leaving a digest empty means the build cannot verify a ROM it is
+# handed — it will say so rather than accept it.
+
+display_name    = Illusion of Time
+rom_file        = Illusion of Time (Germany) (Rev 1).sfc
+# Every digest of the bare image (copier header stripped), so the Retro
+# catalog can take a submission's identity from this file rather than ask
+# the submitter to hash the ROM again. The build verifies on crc32/sha256.
+expected_crc32  = 4bd8e60b
+expected_md5    = da83e132213271fe3107bf4dbac7b939
+expected_sha1   = d3ff5adf858d7e56a67577ac6042c26565c240df
+expected_sha256 = 039beb46f81ad9e0844ecec420cc78bfdbf2b1ae940adb4fdf08dbf1b55ac7ed
+rom_size        = 2097152
+mapping         = hirom
+region          = DEU
+# What a mod package's [[target]] game_id must name to apply to this title
+# (snesrecomp/docs/MOD_PACKAGES.md). Stable across revisions on purpose.
+game_id         = illusionoftime-deu

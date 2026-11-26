@@ -1,0 +1,13 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Illusion of Time",
+  "system": "SNES",
+  "type": "recomp",
+  "toolchain": "snesrecomp",
+  "status": "exploring",
+  "project": "IllusionOfTimeSNESRecomp",
+  "original": {
+    "region": "DEU",
+    "sha1": "d3ff5adf858d7e56a67577ac6042c26565c240df"
+  }
+}
