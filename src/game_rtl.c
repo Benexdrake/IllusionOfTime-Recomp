@@ -36,6 +36,9 @@
 
 #include "beam_frame_driver.h"
 #include "snes/ppu.h"
+#include "common_rtl.h"
+
+#include "illusionoftime_widescreen.h"
 
 /* The German release is PAL and refuses to boot unless $213F bit 4 reads PAL. */
 static void GameInitialize(void)
@@ -50,6 +53,8 @@ void GameRunOneFrame(void)
 
 void GameDrawPpuFrame(void)
 {
+    /* PreparePpuFrame already ran PpuSetExtraSpace (policies reset). */
+    IotWsApplyPolicy(g_ppu);
     snes_beam_frame_driver_draw_ppu_frame();
 }
 

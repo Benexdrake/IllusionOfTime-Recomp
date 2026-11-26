@@ -1,5 +1,20 @@
+diff --git a/runner/src/snes/cart.c b/runner/src/snes/cart.c
+index 2388c38c..e518d967 100644
+--- a/runner/src/snes/cart.c
++++ b/runner/src/snes/cart.c
+@@ -414,7 +414,9 @@ static uint8_t cart_readHirom(Cart* cart, uint8_t bank, uint16_t adr) {
+   }
+   uint8_t *rom = cart_getRomPtr(cart, bank, adr);
+   if (rom) return *rom;
+-  assert(0);
++  /* Local patch: an out-of-range read is open bus on hardware (Illusion of Time
++   * does this); trace it like the LoROM path instead of aborting Debug builds. */
++  cpu_trace_offrails("cart_readHirom", (uint32_t)bank << 16 | adr);
+   return 0;
+ }
+ 
 diff --git a/runner/src/snes/ppu.c b/runner/src/snes/ppu.c
-index 581aa83d..7dc7a3b3 100644
+index 581aa83d..61bc24ed 100644
 --- a/runner/src/snes/ppu.c
 +++ b/runner/src/snes/ppu.c
 @@ -223,6 +223,7 @@ void ppu_rb_residue_set(Ppu *ppu, const PpuRollbackResidue *in) {
@@ -10,7 +25,16 @@ index 581aa83d..7dc7a3b3 100644
  
  void PpuBeginDrawing(Ppu *ppu, uint8_t *pixels, size_t pitch, uint32_t render_flags) {
    static bool mask_init;
-@@ -3685,6 +3686,7 @@ uint8_t ppu_read(Ppu* ppu, uint8_t adr) {
+@@ -1927,6 +1928,8 @@ static void PpuDrawBackground_2bpp(Ppu *ppu, PpuPixelPrioBufs *dstbuf, uint y, b
+   // content below the band keeps its authentic window.
+   int16 ws_bias[8] = { 0 };
+   uint8 hud_height = ppu->wsHudSplitHeight & 0x7f;
++  if (hud_height == 0x7f)
++    hud_height = 255;  // local patch: 127 = whole picture (dialog boxes below line 127)
+   bool hud_always_visible = (ppu->wsHudSplitHeight & 0x80) != 0;
+   if (dstbuf == &ppu->bgBuffers[sub] &&
+       layer == 2 && y < hud_height &&
+@@ -3685,6 +3688,7 @@ uint8_t ppu_read(Ppu* ppu, uint8_t adr) {
      }
      case 0x3f: {
        uint8_t val = 0x3; // ppu2 version (4 bit), bit 4: ntsc/pal
@@ -18,7 +42,7 @@ index 581aa83d..7dc7a3b3 100644
        val |= ppu->countersLatched << 6;
        val |= ppu->evenFrame << 7;
        ppu->countersLatched = false; // TODO: only when ppulatch is set
-@@ -3693,7 +3695,8 @@ uint8_t ppu_read(Ppu* ppu, uint8_t adr) {
+@@ -3693,7 +3697,8 @@ uint8_t ppu_read(Ppu* ppu, uint8_t adr) {
        return val;
      }
      default: {

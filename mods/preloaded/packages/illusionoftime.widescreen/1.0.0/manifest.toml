@@ -1,0 +1,48 @@
+format_version = 1
+id = "illusionoftime.widescreen"
+version = "1.0.0"
+name = "Illusion of Time Widescreen 16:9"
+author = "RecompDev"
+description = "Renders Illusion of Time in 16:9 (398x224). The simulation stays 256 wide; only the picture is widened."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "illusionoftime-deu"
+rom_sha256 = "039beb46f81ad9e0844ecec420cc78bfdbf2b1ae940adb4fdf08dbf1b55ac7ed"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen 16:9"
+description = "Wide picture (16:9). Side margins are filled according to the chosen policy."
+group = "Display"
+default_enabled = true
+presentation_only = true
+
+[[option]]
+feature = "widescreen"
+id = "edge_policy"
+label = "Side margins"
+type = "choice"
+default = "natural"
+
+[[option.choice]]
+value = "natural"
+label = "World-aware (recommended)"
+
+[[option.choice]]
+value = "clamp"
+label = "Clamp (every margin shows the edge column)"
+
+[[option.choice]]
+value = "mirror"
+label = "Mirror"
+
+[[option.choice]]
+value = "repeat"
+label = "Repeat"
+
+[[plugin]]
+feature = "widescreen"
+id = "illusionoftime.widescreen"

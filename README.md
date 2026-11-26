@@ -3,7 +3,15 @@
 A native recompilation of **Illusion of Time** (DEU), built on
 [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp).
 
-_Add a short description here._
+Das Spiel läuft nativ am PC und wird in **16:9** dargestellt (398×224 statt
+256×224): Die Spielwelt, Objekte und NPCs reichen über den ursprünglichen
+4:3-Bereich hinaus.
+
+![Südkap](screenshots/2.png)
+
+![Dialog in 16:9](screenshots/3.png)
+
+![Stadt am Wasser](screenshots/4.png)
 
 
 
@@ -13,19 +21,38 @@ _Add a short description here._
 
 ## Status
 
-Scaffolded on 2026-11-26 — **not yet a working port.** The layout, build,
-regeneration pipeline, CI, and packaging are wired up; the game does not run
-until the host work in `src/game_rtl.c` is done. See
-[Porting from here](#porting-from-here).
+Das Spiel bootet und ist spielbar (Intro, Titel, Menü, Schule, Feldszenen).
+Die PAL-Version meldet sich dem Spiel als PAL-Konsole, sonst erscheint die
+Fehlermeldung „This game pak is not designed for your Super Famicom or Super
+NES“. Der Takt bleibt NTSC-60-Hz.
+
+### 16:9 (Mod-Paket `illusionoftime.widescreen`)
+
+- Breite 398×224, Plugin `src/illusionoftime_widescreen.c`.
+- **Feldszenen:** Die Randspalten links und rechts werden aus dem
+  Karten-Builder des Spiels (`$C2:B6A6`) offline nachgerechnet, damit der
+  erweiterte Rand echte Karteninhalte zeigt statt veralteter Ringpuffer.
+- **Objekte/NPCs:** Cull-Hooks erweitern den sichtbaren Bereich, NPCs
+  erscheinen auch außerhalb des 4:3-Ausschnitts.
+- **Menüs und übrige Szenen:** Randbehandlung per `clamp`.
+- Option `edge_policy` (`clamp` / `mirror` / `repeat`); die Umgebungsvariable
+  `IOT_WS` überschreibt den Modus (z. B. `IOT_WS=natural`).
+
+### Bekannte Einschränkungen
+
+- Das HUD (SPIELER / DK / GEGNER) bleibt auf den mittleren 4:3-Bereich
+  beschränkt.
+- Weltkarte / Mode 7 und Zwischensequenzen sind noch nicht angepasst.
+- Nur die deutsche Fassung (Rev 1) ist getestet.
 
 ## ROM identity
 
 | | |
 |---|---|
 | File | `Illusion of Time (Germany) (Rev 1).sfc` |
-| Publisher | — |
-| Developer | — |
-| Year | — |
+| Publisher | Nintendo (Europa) |
+| Developer | Quintet |
+| Year | 1995 (PAL) |
 | Mapping | hirom |
 | Region | DEU (Germany) |
 | Coprocessor | none |
@@ -83,25 +110,21 @@ than mis-executing ten frames in.
 | `scripts/` | `package_release.sh` — player-facing zip |
 | `framework_pins.txt` | Exact framework commits this project was scaffolded against |
 
-## Porting from here
+## Entwicklung
 
-The scaffold stops where the game-specific work starts. In rough order:
+Der Debug-Build (`-DSNESRECOMP_ENABLE_TRACE=ON`) startet einen TCP-Debug-Server
+auf Port 4377 (Screenshots, Steuerung, Savestates). Der Start mit ROM-Argument
+überspringt den Launcher. Das Framework-Patchset liegt in `patches/` und wird
+mit `bash tools/apply_framework_patches.sh` angewendet (PAL-Flag und
+`cart_readHirom`-Fix).
 
-1. **Make it boot.** `src/game_rtl.c` holds the frame driver. It starts on
-   the framework's beam-aligned driver (`snesrecomp/runner/src/beam_frame_driver.h`):
-   one frame per PPU field, interrupts taken where the beam latches them,
-   the field rasterized from the raster journal. A title whose main loop it
-   does not fit replaces those calls with its own driver.
-2. **Name things.** Add entries to `recomp/symbols.toml` as you identify
-   routines, then re-run `tools/regen.sh`. Set `emit = true` to promote one
-   into ahead-of-time analysis; leave it false to keep it interpreted.
-   Regen synchronizes the marked blocks in each bank cfg, creating missing
-   configs. Only proven variants become AOT code. See `recomp/README.md`.
-3. **Resolve dispatch misses.** After every run, deal with unresolved
-   indirect targets before anything else — they are the reason a port
-   diverges, and they are cheap to fix early.
-4. **Never synthesise a result** to get past uncovered code, and never edit
-   `src/gen/` by hand. Fix the config or the framework and regenerate.
+Allgemeine Regeln:
+
+1. Neue Routinen in `recomp/symbols.toml` eintragen und `tools/regen.sh`
+   erneut ausführen (siehe `recomp/README.md`).
+2. Nicht aufgelöste indirekte Sprünge nach jedem Lauf zuerst beheben.
+3. Nie ein Ergebnis erfinden, um an unbekanntem Code vorbeizukommen, und
+   `src/gen/` nie von Hand ändern.
 
 ## Multiplayer
 
