@@ -35,6 +35,13 @@
 #include "game_rtl.h"
 
 #include "beam_frame_driver.h"
+#include "snes/ppu.h"
+
+/* The German release is PAL and refuses to boot unless $213F bit 4 reads PAL. */
+static void GameInitialize(void)
+{
+    g_snes_ppu_report_pal = 1;
+}
 
 void GameRunOneFrame(void)
 {
@@ -57,7 +64,7 @@ void GameSessionReset(void)
 
 const RtlGameInfo kGameInfo = {
     .title = "illusionoftime",
-    .initialize = NULL,
+    .initialize = &GameInitialize,
     .run_frame = &GameRunOneFrame,
     .draw_ppu_frame = &GameDrawPpuFrame,
     .save_name_prefix = "save",
